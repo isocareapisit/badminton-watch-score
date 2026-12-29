@@ -221,6 +221,17 @@
       transform: scale(0.97);
     }
 
+    .score-card.holding {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 2.5px var(--danger), 0 0 24px rgba(251, 113, 133, 0.25) !important;
+    }
+
+    .w-btn.holding {
+      background: var(--danger) !important;
+      color: #fff !important;
+      transform: scale(0.92);
+    }
+
     .score-card.team-a {
       background: linear-gradient(180deg, rgba(163, 230, 53, 0.13) 0%, var(--surface) 100%);
       border: 1.5px solid var(--team-a-border);
@@ -662,7 +673,7 @@
         </div>
         <div id="scoreA" class="score-num">0</div>
         <div class="serve-tag" id="serveA">🏸 เสิร์ฟขวา (R)</div>
-        <div class="tap-hint">กด ⏮ 1 ครั้ง +1 • 2 ครั้ง -1</div>
+        <div class="tap-hint" id="hintA">แตะ 1 ครั้ง +1 • 2 ครั้ง −1</div>
         <button id="minusA" class="card-minus-btn" type="button">−1 ลบแต้ม</button>
       </div>
 
@@ -673,7 +684,7 @@
         </div>
         <div id="scoreB" class="score-num">0</div>
         <div class="serve-tag" id="serveB">🏸 เสิร์ฟขวา (R)</div>
-        <div class="tap-hint">กด ⏭ 1 ครั้ง +1 • 2 ครั้ง -1</div>
+        <div class="tap-hint" id="hintB">แตะ 1 ครั้ง +1 • 2 ครั้ง −1</div>
         <button id="minusB" class="card-minus-btn" type="button">−1 ลบแต้ม</button>
       </div>
     </div>
@@ -719,11 +730,11 @@
         </div>
         <div class="watch-legend">
           <div class="legend-row">
-            <span><strong>⏮</strong> 1 ครั้ง / 2 ครั้ง</span>
+            <span id="legendPrevLabel"><strong>⏮</strong> 1 ครั้ง / 2 ครั้ง</span>
             <strong style="color:var(--team-a)">ซ้าย +1 / −1</strong>
           </div>
           <div class="legend-row">
-            <span><strong>⏭</strong> 1 ครั้ง / 2 ครั้ง</span>
+            <span id="legendNextLabel"><strong>⏭</strong> 1 ครั้ง / 2 ครั้ง</span>
             <strong style="color:var(--team-b)">ขวา +1 / −1</strong>
           </div>
           <div class="legend-row">
@@ -741,11 +752,26 @@
     <!-- Settings & Signal Diagnostics -->
     <div class="settings-box">
       <div class="setting-row">
+        <span>วิธีลดแต้ม (<strong>−1</strong>) บนนาฬิกา &amp; การ์ดมือถือ</span>
+        <select id="subtractMode" class="rule-select">
+          <option value="double" selected>กด 2 ครั้งติดกัน</option>
+          <option value="hold">กดค้าง (Long-press)</option>
+        </select>
+      </div>
+      <div class="setting-row" id="doubleTapRow">
         <span>จังหวะกด 2 ครั้ง (ลบแต้ม ⏮×2 / ⏭×2)</span>
         <select id="doubleTapWindow" class="rule-select">
           <option value="800">เร็ว (0.8 วินาที)</option>
           <option value="1000" selected>ปกติ (1.0 วินาที)</option>
           <option value="1300">ช้า (1.3 วินาที)</option>
+        </select>
+      </div>
+      <div class="setting-row" id="longPressRow" style="display:none;">
+        <span>ระยะเวลากดค้างเพื่อลบแต้ม (−1)</span>
+        <select id="longPressWindow" class="rule-select">
+          <option value="500">เร็ว (0.5 วินาที)</option>
+          <option value="700" selected>ปกติ (0.7 วินาที)</option>
+          <option value="1000">ช้า (1.0 วินาที)</option>
         </select>
       </div>
       <div class="setting-row">
@@ -778,19 +804,21 @@
 
     <!-- Setup Instructions -->
     <div class="settings-box">
-      <div class="section-head">📋 วิธีใช้งานกับ Redmi Watch 5 Active</div>
+      <div class="section-head">📋 วิธีใช้งานกับ Redmi Watch 5 Active / Watch S5</div>
       <ol class="guide-list">
         <li>เปิดแอป <strong>Mi Fitness</strong> → อุปกรณ์ → แอป → เปิด <strong>ควบคุมเพลง (Music Control)</strong> (บน Android ต้องอนุญาตสิทธิ์เข้าถึงการแจ้งเตือนด้วย)</li>
         <li>กดปุ่มสีเขียว <strong>"เริ่มเชื่อมต่อนาฬิกา"</strong> ด้านบน แล้ววางมือถือไว้ข้างเสาเน็ต (ระยะ Bluetooth ~10 เมตร)</li>
         <li>บนนาฬิกา ปัดไปหน้า <strong>ควบคุมเพลง (Music)</strong> จะเห็นชื่อเพลงเป็นแต้ม เช่น <strong>*A 0-0 B [R]</strong></li>
-        <li><strong>⏮ / ⏭ กด 1 ครั้ง</strong> = เพิ่มแต้มฝั่งนั้น (+1) • <strong>กด 2 ครั้งติดกัน</strong> = ลบแต้มฝั่งนั้น (−1)</li>
-        <li><strong>⏯ กด 1 ครั้ง</strong> = Undo • <strong>กด 2 ครั้งติดกัน</strong> = รีเซ็ตเป็น 0-0 *(หมายเหตุ: Bluetooth นาฬิกาไม่ส่งสัญญาณ "กดค้าง" จึงใช้กดซ้ำติดกันแทน และสามารถกด Undo เพื่อกู้คืนได้ถ้าเผลอรีเซ็ต)*</li>
+        <li id="guideSubtractLine"><strong>⏮ / ⏭ กด 1 ครั้ง</strong> = เพิ่มแต้มฝั่งนั้น (+1) • <strong>กด 2 ครั้งติดกัน</strong> = ลบแต้มฝั่งนั้น (−1)</li>
+        <li><strong>⏯ กด 1 ครั้ง</strong> = Undo • <strong>กด 2 ครั้งติดกัน</strong> = รีเซ็ตเป็น 0-0 *(ถ้าเผลอรีเซ็ต กด Undo เพื่อกู้คืนได้)*</li>
       </ol>
     </div>
   </div>
 
   <script>
     (() => {
+      const PREFS_KEY = 'badminton_watch_score_prefs_v1';
+
       // --- State ---
       const state = {
         nameA: 'A',
@@ -807,7 +835,9 @@
         voiceEnabled: true,
         beepEnabled: true,
         centerMode: 'undo',
+        subtractMode: 'double', // 'double' or 'hold'
         doubleTapMs: 1000,
+        longPressMs: 700,
         resetTapCount: 2,
         connected: false,
       };
@@ -830,6 +860,8 @@
       const nameBInput = $('nameB');
       const scoreAEl = $('scoreA');
       const scoreBEl = $('scoreB');
+      const hintAEl = $('hintA');
+      const hintBEl = $('hintB');
       const minusABtn = $('minusA');
       const minusBBtn = $('minusB');
       const serveAEl = $('serveA');
@@ -845,21 +877,100 @@
       const simPrev = $('simPrev');
       const simPause = $('simPause');
       const simNext = $('simNext');
+      const legendPrevLabel = $('legendPrevLabel');
+      const legendNextLabel = $('legendNextLabel');
+      const subtractModeSelect = $('subtractMode');
+      const doubleTapRow = $('doubleTapRow');
+      const longPressRow = $('longPressRow');
       const doubleTapWindowSelect = $('doubleTapWindow');
+      const longPressWindowSelect = $('longPressWindow');
       const resetTapCountSelect = $('resetTapCount');
       const resetTapBadge = $('resetTapBadge');
       const centerModeSelect = $('centerMode');
       const centerActionLabel = $('centerActionLabel');
       const beepModeSelect = $('beepMode');
+      const guideSubtractLine = $('guideSubtractLine');
       const signalLog = $('signalLog');
 
       // --- Audio / Silent Loop + Beep + WakeLock ---
       let silentAudio = null;
       let audioCtx = null;
       let wakeLock = null;
-      const lastRawTapAt = { prev: 0, next: 0, center: 0 };
+      const lastRawTapAt = { prev: 0, next: 0, center: 0, seekBack: 0, seekFwd: 0 };
       const tapTimers = { A: null, B: null, center: null };
       const tapCounts = { A: 0, B: 0, center: 0 };
+
+      // --- Persist Settings (localStorage) ---
+      function savePrefs() {
+        try {
+          const data = {
+            nameA: state.nameA,
+            nameB: state.nameB,
+            ruleTarget: state.ruleTarget,
+            voiceEnabled: state.voiceEnabled,
+            beepEnabled: state.beepEnabled,
+            centerMode: state.centerMode,
+            subtractMode: state.subtractMode,
+            doubleTapMs: state.doubleTapMs,
+            longPressMs: state.longPressMs,
+            resetTapCount: state.resetTapCount,
+          };
+          localStorage.setItem(PREFS_KEY, JSON.stringify(data));
+        } catch (_) {}
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(PREFS_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (typeof p.nameA === 'string' && p.nameA.trim()) state.nameA = p.nameA.trim().slice(0, 6);
+          if (typeof p.nameB === 'string' && p.nameB.trim()) state.nameB = p.nameB.trim().slice(0, 6);
+          if ([0, 15, 21].includes(Number(p.ruleTarget))) state.ruleTarget = Number(p.ruleTarget);
+          if (typeof p.voiceEnabled === 'boolean') state.voiceEnabled = p.voiceEnabled;
+          if (typeof p.beepEnabled === 'boolean') state.beepEnabled = p.beepEnabled;
+          if (['undo', 'speak', 'none'].includes(p.centerMode)) state.centerMode = p.centerMode;
+          if (['double', 'hold'].includes(p.subtractMode)) state.subtractMode = p.subtractMode;
+          if ([800, 1000, 1300].includes(Number(p.doubleTapMs))) state.doubleTapMs = Number(p.doubleTapMs);
+          if ([500, 700, 1000].includes(Number(p.longPressMs))) state.longPressMs = Number(p.longPressMs);
+          if ([2, 3].includes(Number(p.resetTapCount))) state.resetTapCount = Number(p.resetTapCount);
+        } catch (_) {}
+      }
+
+      function syncControlsFromState() {
+        nameAInput.value = state.nameA;
+        nameBInput.value = state.nameB;
+        ruleSelect.value = String(state.ruleTarget);
+        subtractModeSelect.value = state.subtractMode;
+        doubleTapWindowSelect.value = String(state.doubleTapMs);
+        longPressWindowSelect.value = String(state.longPressMs);
+        resetTapCountSelect.value = String(state.resetTapCount);
+        centerModeSelect.value = state.centerMode;
+        beepModeSelect.value = state.beepEnabled ? 'on' : 'off';
+
+        voiceBtn.classList.toggle('on', state.voiceEnabled);
+        voiceLabel.textContent = state.voiceEnabled ? 'เสียง: เปิด' : 'เสียง: ปิด';
+        resetTapBadge.textContent = `⏯ ${state.resetTapCount} ครั้งติดกัน`;
+
+        const centerMap = {
+          undo: 'Undo แต้มล่าสุด',
+          speak: 'ขานแต้มด้วยเสียง',
+          none: 'ปิดใช้งานปุ่มกลาง',
+        };
+        centerActionLabel.textContent = centerMap[state.centerMode];
+
+        const isHold = state.subtractMode === 'hold';
+        doubleTapRow.style.display = isHold ? 'none' : 'flex';
+        longPressRow.style.display = isHold ? 'flex' : 'none';
+
+        hintAEl.textContent = isHold ? 'แตะ +1 • กดค้าง −1' : 'แตะ 1 ครั้ง +1 • 2 ครั้ง −1';
+        hintBEl.textContent = isHold ? 'แตะ +1 • กดค้าง −1' : 'แตะ 1 ครั้ง +1 • 2 ครั้ง −1';
+        legendPrevLabel.innerHTML = isHold ? '<strong>⏮</strong> แตะ / กดค้าง' : '<strong>⏮</strong> 1 ครั้ง / 2 ครั้ง';
+        legendNextLabel.innerHTML = isHold ? '<strong>⏭</strong> แตะ / กดค้าง' : '<strong>⏭</strong> 1 ครั้ง / 2 ครั้ง';
+        guideSubtractLine.innerHTML = isHold
+          ? '<strong>⏮ / ⏭ แตะ 1 ครั้ง</strong> = เพิ่มแต้มทันที (+1) • <strong>กดค้าง</strong> = ลบแต้มฝั่งนั้น (−1) *(บนนาฬิกาขึ้นอยู่กับว่ารุ่นนั้นส่งสัญญาณ seekbackward/seekforward ตอนกดค้างหรือไม่)*'
+          : '<strong>⏮ / ⏭ กด 1 ครั้ง</strong> = เพิ่มแต้มฝั่งนั้น (+1) • <strong>กด 2 ครั้งติดกัน</strong> = ลบแต้มฝั่งนั้น (−1)';
+      }
 
       function logSignal(msg) {
         const now = new Date();
@@ -1164,9 +1275,12 @@
           bump(scoreBEl);
         }
 
-        // Distinct double low-beep to confirm subtraction
+        // Distinct double low-beep + vibration to confirm subtraction
         playBeep(460, 0.07);
         setTimeout(() => playBeep(330, 0.1), 90);
+        if (navigator.vibrate) {
+          try { navigator.vibrate(45); } catch (_) {}
+        }
 
         render();
         syncMediaSession(true);
@@ -1271,7 +1385,7 @@
         watchArtist.textContent = artist;
       }
 
-      // --- Watch Multi-Tap Engine ---
+      // --- Watch & Touch Multi-Tap / Long-Press Engine ---
       function guardButtonBounce(key, minMs = 150) {
         const now = Date.now();
         if (now - lastRawTapAt[key] < minMs) return false;
@@ -1280,9 +1394,15 @@
       }
 
       // Single tap on ⏮/⏭ = +1, Double tap within doubleTapMs = -1
+      // In 'hold' mode, single tap adds +1 immediately (0ms delay!)
       function handleWatchSideTap(team, sourceLabel) {
         const key = team === 'A' ? 'prev' : 'next';
         if (!guardButtonBounce(key, 150)) return;
+
+        if (state.subtractMode === 'hold') {
+          addPoint(team, sourceLabel);
+          return;
+        }
 
         tapCounts[team] += 1;
 
@@ -1302,6 +1422,96 @@
           tapCounts[team] = 0;
           addPoint(team, sourceLabel);
         }, state.doubleTapMs);
+      }
+
+      // Hardware long-press on watch (AVRCP rewind/fast-forward -> MediaSession seekbackward/seekforward)
+      // Cooldown 1200ms ensures 1 hold = -1 once (no rapid repeat while holding)
+      function handleWatchSeekHold(team, signalName) {
+        const key = team === 'A' ? 'seekBack' : 'seekFwd';
+        if (!guardButtonBounce(key, 1200)) return;
+
+        if (state.subtractMode === 'hold') {
+          subtractPoint(team, `⌚ นาฬิกากดค้าง (${signalName})`);
+        } else {
+          logSignal(`⌚ ได้รับสัญญาณกดค้าง ${signalName} (สลับเป็นโหมด "กดค้าง" ในตั้งค่าเพื่อใช้ลบแต้มได้)`);
+        }
+      }
+
+      // Bind phone score cards & watch simulator buttons to match active subtractMode ('double' vs 'hold')
+      function bindInteractiveSide(el, team, sourceLabel, ignoreEls = []) {
+        let holdTimer = null;
+        let holdFired = false;
+        let moved = false;
+        let startX = 0;
+        let startY = 0;
+        let activePointerId = null;
+
+        const isIgnored = (target) => ignoreEls.some((ig) => ig && (target === ig || ig.contains(target)));
+
+        const cancelHold = () => {
+          if (holdTimer) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+          }
+          el.classList.remove('holding');
+        };
+
+        el.addEventListener('contextmenu', (e) => {
+          if (!isIgnored(e.target)) e.preventDefault();
+        });
+
+        el.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          if (isIgnored(e.target)) return;
+
+          activePointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          moved = false;
+          holdFired = false;
+
+          if (state.subtractMode === 'hold') {
+            el.classList.add('holding');
+            holdTimer = setTimeout(() => {
+              holdTimer = null;
+              holdFired = true;
+              el.classList.remove('holding');
+              subtractPoint(team, `${sourceLabel} (กดค้าง)`);
+            }, state.longPressMs);
+          }
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (activePointerId !== e.pointerId) return;
+          if (Math.hypot(e.clientX - startX, e.clientY - startY) > 14) {
+            moved = true;
+            cancelHold();
+          }
+        });
+
+        el.addEventListener('pointerup', (e) => {
+          if (activePointerId !== e.pointerId) return;
+          activePointerId = null;
+          cancelHold();
+
+          if (moved || holdFired || isIgnored(e.target)) {
+            holdFired = false;
+            return;
+          }
+
+          handleWatchSideTap(team, sourceLabel);
+        });
+
+        el.addEventListener('pointercancel', () => {
+          activePointerId = null;
+          cancelHold();
+        });
+
+        el.addEventListener('pointerleave', () => {
+          if (state.subtractMode === 'hold') {
+            cancelHold();
+          }
+        });
       }
 
       // Center button (⏯): 1 tap = Undo/Speak/None, 2 (or 3) rapid taps = Reset 0-0
@@ -1369,7 +1579,7 @@
           await silentAudio.play();
           state.connected = true;
 
-          // Register Media Session handlers for Redmi Watch 5 Active Music Control
+          // Register Media Session handlers for Watch Music Control
           if ('mediaSession' in navigator) {
             navigator.mediaSession.setActionHandler('previoustrack', () => {
               handleWatchSideTap('A', '⌚ นาฬิกา (⏮)');
@@ -1378,6 +1588,16 @@
             navigator.mediaSession.setActionHandler('nexttrack', () => {
               handleWatchSideTap('B', '⌚ นาฬิกา (⏭)');
             });
+
+            // Hardware long-press signals on Bluetooth AVRCP (supported on select watches/headsets)
+            try {
+              navigator.mediaSession.setActionHandler('seekbackward', () => {
+                handleWatchSeekHold('A', 'seekbackward');
+              });
+              navigator.mediaSession.setActionHandler('seekforward', () => {
+                handleWatchSeekHold('B', 'seekforward');
+              });
+            } catch (_) {}
 
             navigator.mediaSession.setActionHandler('pause', () => {
               handleWatchCenterTap('⌚ นาฬิกา (⏯)');
@@ -1424,15 +1644,8 @@
       // --- Event Listeners ---
       connectBtn.addEventListener('click', toggleConnect);
 
-      cardA.addEventListener('click', (e) => {
-        if (e.target === nameAInput || e.target === minusABtn) return;
-        addPoint('A', '📱 แตะฝั่งซ้าย');
-      });
-
-      cardB.addEventListener('click', (e) => {
-        if (e.target === nameBInput || e.target === minusBBtn) return;
-        addPoint('B', '📱 แตะฝั่งขวา');
-      });
+      bindInteractiveSide(cardA, 'A', '📱 ฝั่งซ้าย', [nameAInput, minusABtn]);
+      bindInteractiveSide(cardB, 'B', '📱 ฝั่งขวา', [nameBInput, minusBBtn]);
 
       minusABtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1446,63 +1659,85 @@
 
       nameAInput.addEventListener('input', () => {
         state.nameA = nameAInput.value.trim() || 'A';
+        savePrefs();
         render();
         syncMediaSession(false);
       });
 
       nameBInput.addEventListener('input', () => {
         state.nameB = nameBInput.value.trim() || 'B';
+        savePrefs();
         render();
         syncMediaSession(false);
       });
 
       ruleSelect.addEventListener('change', () => {
         state.ruleTarget = Number(ruleSelect.value);
+        savePrefs();
         render();
         syncMediaSession(false);
         logSignal(state.ruleTarget ? `เปลี่ยนกติกาเป็น ${state.ruleTarget} แต้ม` : 'เปลี่ยนเป็นโหมดนับอิสระ');
       });
 
+      subtractModeSelect.addEventListener('change', () => {
+        state.subtractMode = subtractModeSelect.value;
+        // Clear any pending double-tap timers on mode switch
+        clearTimeout(tapTimers.A); tapTimers.A = null; tapCounts.A = 0;
+        clearTimeout(tapTimers.B); tapTimers.B = null; tapCounts.B = 0;
+        savePrefs();
+        syncControlsFromState();
+        logSignal(
+          state.subtractMode === 'hold'
+            ? 'เปลี่ยนวิธีลดแต้มเป็น "กดค้าง" (แตะ 1 ครั้ง +1 ทันที, กดค้าง = −1)'
+            : 'เปลี่ยนวิธีลดแต้มเป็น "กด 2 ครั้งติดกัน"'
+        );
+      });
+
       doubleTapWindowSelect.addEventListener('change', () => {
         state.doubleTapMs = Number(doubleTapWindowSelect.value);
-        logSignal(`ปรับจังหวะกดซ้ำเป็น ${(state.doubleTapMs / 1000).toFixed(1)} วินาที`);
+        savePrefs();
+        logSignal(`ปรับจังหวะกด 2 ครั้งเป็น ${(state.doubleTapMs / 1000).toFixed(1)} วินาที`);
+      });
+
+      longPressWindowSelect.addEventListener('change', () => {
+        state.longPressMs = Number(longPressWindowSelect.value);
+        savePrefs();
+        logSignal(`ปรับระยะเวลากดค้างเป็น ${(state.longPressMs / 1000).toFixed(1)} วินาที`);
       });
 
       resetTapCountSelect.addEventListener('change', () => {
         state.resetTapCount = Number(resetTapCountSelect.value);
-        resetTapBadge.textContent = `⏯ ${state.resetTapCount} ครั้งติดกัน`;
+        savePrefs();
+        syncControlsFromState();
         logSignal(`ตั้งค่า Reset เป็นกด ⏯ ${state.resetTapCount} ครั้งติดกัน`);
       });
 
       centerModeSelect.addEventListener('change', () => {
         state.centerMode = centerModeSelect.value;
-        const map = {
-          undo: 'Undo แต้มล่าสุด',
-          speak: 'ขานแต้มด้วยเสียง',
-          none: 'ปิดใช้งานปุ่มกลาง',
-        };
-        centerActionLabel.textContent = map[state.centerMode];
+        savePrefs();
+        syncControlsFromState();
       });
 
       beepModeSelect.addEventListener('change', () => {
         state.beepEnabled = beepModeSelect.value === 'on';
+        savePrefs();
       });
 
       undoBtn.addEventListener('click', () => undo('📱 ปุ่ม Undo'));
-      swapBtn.addEventListener('click', swapSides);
+      swapBtn.addEventListener('click', () => { swapSides(); savePrefs(); });
       nextSetBtn.addEventListener('click', () => startNextSet('📱 เริ่มเซตใหม่'));
       resetBtn.addEventListener('click', () => resetMatch('📱 ปุ่มรีเซ็ต', false));
 
       voiceBtn.addEventListener('click', () => {
         state.voiceEnabled = !state.voiceEnabled;
-        voiceBtn.classList.toggle('on', state.voiceEnabled);
-        voiceLabel.textContent = state.voiceEnabled ? 'เสียง: เปิด' : 'เสียง: ปิด';
+        savePrefs();
+        syncControlsFromState();
         if (state.voiceEnabled) speakScore('เปิดเสียงขานแต้มแล้ว');
       });
 
-      // Watch preview simulator buttons (uses the exact same multi-tap logic as the watch)
-      simPrev.addEventListener('click', () => handleWatchSideTap('A', '🧪 จำลอง ⏮'));
-      simNext.addEventListener('click', () => handleWatchSideTap('B', '🧪 จำลอง ⏭'));
+      // Watch preview simulator buttons (uses the exact same double-tap / long-press logic)
+      bindInteractiveSide(simPrev, 'A', '🧪 จำลอง ⏮');
+      bindInteractiveSide(simNext, 'B', '🧪 จำลอง ⏭');
       simPause.addEventListener('click', () => handleWatchCenterTap('🧪 จำลอง ⏯'));
 
       // Update watch clock display
@@ -1523,6 +1758,8 @@
         }
       });
 
+      loadPrefs();
+      syncControlsFromState();
       render();
     })();
   </script>
