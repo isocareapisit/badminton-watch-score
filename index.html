@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090f13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Badminton Watch Scoreboard — Redmi Watch 5 Active</title>
+  <style>
+    :root {
+      --bg: #080e12;
+      --surface: #101920;
+      --surface-2: #17232d;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --team-a: #a3e635;
+      --team-a-bg: rgba(163, 230, 53, 0.12);
+      --team-a-border: rgba(163, 230, 53, 0.35);
+      --team-b: #38bdf8;
+      --team-b-bg: rgba(56, 189, 248, 0.12);
+      --team-b-border: rgba(56, 189, 248, 0.35);
+      --warn: #fbbf24;
+      --danger: #fb7185;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Roboto, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--team-a), var(--team-b));
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      color: #081014;
+      font-weight: 800;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .status-pill.active {
+      background: rgba(163, 230, 53, 0.14);
+      border-color: rgba(163, 230, 53, 0.45);
+      color: var(--team-a);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-pill.active .status-dot {
+      background: var(--team-a);
+      box-shadow: 0 0 10px var(--team-a);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Connect Banner */
+    .connect-btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #a3e635, #4ade80);
+      color: #061108;
+      box-shadow: 0 8px 24px rgba(163, 230, 53, 0.22);
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .connect-btn:active {
+      transform: scale(0.98);
+    }
+
+    .connect-btn.connected {
+      background: var(--surface);
+      color: var(--team-a);
+      border: 1px solid var(--team-a-border);
+      box-shadow: none;
+      padding: 11px 14px;
+      font-size: 13px;
+    }
+
+    /* Set & Rule Summary */
+    .match-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      gap: 10px;
+    }
+
+    .set-score {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .set-badge {
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+    }
+
+    .rule-select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    /* Scoreboard Grid */
+    .court-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .score-card {
+      position: relative;
+      border-radius: var(--radius);
+      padding: 16px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 215px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+
+    .score-card:active {
+      transform: scale(0.97);
+    }
+
+    .score-card.team-a {
+      background: linear-gradient(180deg, rgba(163, 230, 53, 0.13) 0%, var(--surface) 100%);
+      border: 1.5px solid var(--team-a-border);
+    }
+
+    .score-card.team-b {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.13) 0%, var(--surface) 100%);
+      border: 1.5px solid var(--team-b-border);
+    }
+
+    .score-card.serving.team-a {
+      box-shadow: 0 0 0 2px var(--team-a), 0 10px 30px rgba(163, 230, 53, 0.15);
+    }
+
+    .score-card.serving.team-b {
+      box-shadow: 0 0 0 2px var(--team-b), 0 10px 30px rgba(56, 189, 248, 0.15);
+    }
+
+    .card-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .watch-key {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .team-name-input {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      text-align: right;
+      width: 100%;
+      max-width: 90px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .team-name-input:focus {
+      border-bottom: 1px dashed var(--muted);
+    }
+
+    .score-num {
+      font-size: 84px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -3px;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0;
+      transition: transform 0.14s ease;
+    }
+
+    .score-num.bump {
+      transform: scale(1.12);
+    }
+
+    .team-a .score-num { color: var(--team-a); }
+    .team-b .score-num { color: var(--team-b); }
+
+    .serve-tag {
+      min-height: 26px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .score-card.serving .serve-tag {
+      opacity: 1;
+    }
+
+    .team-a .serve-tag {
+      background: var(--team-a);
+      color: #071307;
+    }
+
+    .team-b .serve-tag {
+      background: var(--team-b);
+      color: #05131d;
+    }
+
+    .tap-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .card-minus-btn {
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .card-minus-btn:active {
+      background: rgba(251, 113, 133, 0.25);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* Alert / Winner Banner */
+    .game-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(163, 230, 53, 0.14));
+      border: 1.5px solid rgba(251, 191, 36, 0.5);
+      border-radius: 16px;
+      padding: 12px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .game-banner.show {
+      display: flex;
+    }
+
+    .banner-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fef08a;
+    }
+
+    .banner-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--warn);
+      color: #1c1404;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Action Row */
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .act-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .act-btn:active {
+      transform: scale(0.96);
+      background: var(--surface-2);
+    }
+
+    .act-btn.on {
+      border-color: rgba(163, 230, 53, 0.45);
+      color: var(--team-a);
+      background: rgba(163, 230, 53, 0.08);
+    }
+
+    .act-btn .ic {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* Watch Preview Card */
+    .watch-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .watch-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .watch-bezel {
+      width: 146px;
+      min-width: 146px;
+      height: 176px;
+      border-radius: 26px;
+      background: #020406;
+      border: 3px solid #2b3440;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.04), 0 8px 20px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .watch-bezel::after {
+      content: "";
+      position: absolute;
+      right: -7px;
+      top: 56px;
+      width: 4px;
+      height: 36px;
+      border-radius: 0 4px 4px 0;
+      background: #3d4856;
+    }
+
+    .watch-clock {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .watch-meta {
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .watch-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.2px;
+      word-break: break-word;
+    }
+
+    .watch-artist {
+      font-size: 10px;
+      color: var(--team-a);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .watch-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .w-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #1b242f;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .w-btn.center {
+      width: 38px;
+      height: 38px;
+      background: #2d3c4e;
+    }
+
+    .w-btn:active {
+      background: var(--team-a);
+      color: #050d07;
+    }
+
+    .watch-legend {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      background: var(--surface-2);
+      border-radius: 10px;
+    }
+
+    .legend-row strong {
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    /* Settings & Signal Log */
+    .settings-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .signal-log {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: #060b0f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .signal-log .sig-badge {
+      color: var(--team-a);
+      font-weight: 700;
+    }
+
+    .guide-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 12px;
+    }
+
+    .guide-list strong {
+      color: var(--text);
+    }
+
+    @media (max-width: 390px) {
+      .score-num { font-size: 68px; }
+      .watch-wrap { flex-direction: column; align-items: stretch; }
+      .watch-bezel { margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🏸</div>
+        <div>
+          <div class="brand-title">Badminton Watch Score</div>
+          <div class="brand-sub">Redmi Watch 5 Active • Music Control Mode</div>
+        </div>
+      </div>
+      <div id="statusPill" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="statusText">ยังไม่เชื่อมต่อ</span>
+      </div>
+    </div>
+
+    <!-- Start / Connect Media Session Button -->
+    <button id="connectBtn" class="connect-btn" type="button">
+      <span>▶</span>
+      <span id="connectBtnText">เริ่มเชื่อมต่อนาฬิกา (เปิดโหมดควบคุมเพลง)</span>
+    </button>
+
+    <!-- Match Info Bar -->
+    <div class="match-bar">
+      <div class="set-score">
+        <span>เซต</span>
+        <span class="set-badge" id="setBadge">0 - 0</span>
+        <span style="color:var(--muted); font-weight:500" id="setNumber">เซตที่ 1</span>
+      </div>
+      <select id="ruleSelect" class="rule-select" aria-label="กติกาแต้ม">
+        <option value="21">กติกา 21 แต้ม (ดิวส์ 30)</option>
+        <option value="15">กติกา 15 แต้ม (ดิวส์ 20)</option>
+        <option value="0">นับอิสระ (ไม่จบเซต)</option>
+      </select>
+    </div>
+
+    <!-- Game Winner / Game Point Banner -->
+    <div id="gameBanner" class="game-banner">
+      <div class="banner-text" id="bannerText">🏆 จบเซต!</div>
+      <button id="nextSetBtn" class="banner-btn" type="button">เริ่มเซตถัดไป</button>
+    </div>
+
+    <!-- Main Scoreboard -->
+    <div class="court-grid">
+      <div id="cardA" class="score-card team-a serving">
+        <div class="card-top">
+          <span class="watch-key">⏮ ปุ่มซ้าย</span>
+          <input id="nameA" class="team-name-input" type="text" value="A" maxlength="6" aria-label="ชื่อทีมซ้าย" />
+        </div>
+        <div id="scoreA" class="score-num">0</div>
+        <div class="serve-tag" id="serveA">🏸 เสิร์ฟขวา (R)</div>
+        <div class="tap-hint">กด ⏮ 1 ครั้ง +1 • 2 ครั้ง -1</div>
+        <button id="minusA" class="card-minus-btn" type="button">−1 ลบแต้ม</button>
+      </div>
+
+      <div id="cardB" class="score-card team-b">
+        <div class="card-top">
+          <span class="watch-key">⏭ ปุ่มขวา</span>
+          <input id="nameB" class="team-name-input" type="text" value="B" maxlength="6" aria-label="ชื่อทีมขวา" />
+        </div>
+        <div id="scoreB" class="score-num">0</div>
+        <div class="serve-tag" id="serveB">🏸 เสิร์ฟขวา (R)</div>
+        <div class="tap-hint">กด ⏭ 1 ครั้ง +1 • 2 ครั้ง -1</div>
+        <button id="minusB" class="card-minus-btn" type="button">−1 ลบแต้ม</button>
+      </div>
+    </div>
+
+    <!-- Action Controls -->
+    <div class="actions">
+      <button id="undoBtn" class="act-btn" type="button">
+        <span class="ic">↶</span>
+        <span>Undo</span>
+      </button>
+      <button id="swapBtn" class="act-btn" type="button">
+        <span class="ic">⇄</span>
+        <span>สลับฝั่ง</span>
+      </button>
+      <button id="voiceBtn" class="act-btn on" type="button">
+        <span class="ic">🔊</span>
+        <span id="voiceLabel">เสียง: เปิด</span>
+      </button>
+      <button id="resetBtn" class="act-btn" type="button">
+        <span class="ic">↺</span>
+        <span>รีเซ็ต</span>
+      </button>
+    </div>
+
+    <!-- Redmi Watch 5 Active Preview -->
+    <div class="watch-section">
+      <div class="section-head">
+        <span>⌚ ตัวอย่างหน้าจอควบคุมเพลงบนนาฬิกา</span>
+        <span style="font-size:11px; color:var(--muted); font-weight:500;">กดทดสอบปุ่มจำลองได้</span>
+      </div>
+      <div class="watch-wrap">
+        <div class="watch-bezel">
+          <div class="watch-clock" id="watchClock">13:45</div>
+          <div class="watch-meta">
+            <div class="watch-title" id="watchTitle">A 0 - 0 B [R]</div>
+            <div class="watch-artist" id="watchArtist">Set 0-0 • Serve A</div>
+          </div>
+          <div class="watch-controls">
+            <button class="w-btn" id="simPrev" type="button" title="จำลองปุ่ม ⏮ บนนาฬิกา">⏮</button>
+            <button class="w-btn center" id="simPause" type="button" title="จำลองปุ่ม ⏯ บนนาฬิกา">⏯</button>
+            <button class="w-btn" id="simNext" type="button" title="จำลองปุ่ม ⏭ บนนาฬิกา">⏭</button>
+          </div>
+        </div>
+        <div class="watch-legend">
+          <div class="legend-row">
+            <span><strong>⏮</strong> 1 ครั้ง / 2 ครั้ง</span>
+            <strong style="color:var(--team-a)">ซ้าย +1 / −1</strong>
+          </div>
+          <div class="legend-row">
+            <span><strong>⏭</strong> 1 ครั้ง / 2 ครั้ง</span>
+            <strong style="color:var(--team-b)">ขวา +1 / −1</strong>
+          </div>
+          <div class="legend-row">
+            <span><strong>⏯</strong> 1 ครั้ง</span>
+            <strong id="centerActionLabel" style="color:var(--warn)">Undo แต้มล่าสุด</strong>
+          </div>
+          <div class="legend-row">
+            <span><strong id="resetTapBadge">⏯ 2 ครั้งติดกัน</strong></span>
+            <strong style="color:var(--danger)">รีเซ็ต 0-0</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings & Signal Diagnostics -->
+    <div class="settings-box">
+      <div class="setting-row">
+        <span>จังหวะกด 2 ครั้ง (ลบแต้ม ⏮×2 / ⏭×2)</span>
+        <select id="doubleTapWindow" class="rule-select">
+          <option value="800">เร็ว (0.8 วินาที)</option>
+          <option value="1000" selected>ปกติ (1.0 วินาที)</option>
+          <option value="1300">ช้า (1.3 วินาที)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>กดปุ่ม <strong>⏯</strong> กี่ครั้งติดกันเพื่อ Reset 0-0</span>
+        <select id="resetTapCount" class="rule-select">
+          <option value="2" selected>2 ครั้งติดกัน</option>
+          <option value="3">3 ครั้งติดกัน (กันพลาด)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>หน้าที่ของปุ่ม <strong>⏯</strong> เมื่อกด 1 ครั้ง</span>
+        <select id="centerMode" class="rule-select">
+          <option value="undo">Undo ยกเลิกแต้มล่าสุด</option>
+          <option value="speak">ขานแต้มด้วยเสียงซ้ำ</option>
+          <option value="none">ไม่ทำอะไร (ป้องกันกดโดน)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>เสียงติ๊ดยืนยัน (Beep) ทุกครั้งที่แต้มเปลี่ยน</span>
+        <select id="beepMode" class="rule-select">
+          <option value="on">เปิด</option>
+          <option value="off">ปิด</option>
+        </select>
+      </div>
+      <div class="signal-log" id="signalLog">
+        <span class="sig-badge">[LOG]</span>
+        <span>รอการเชื่อมต่อ — กดปุ่มสีเขียวด้านบนเพื่อเริ่ม</span>
+      </div>
+    </div>
+
+    <!-- Setup Instructions -->
+    <div class="settings-box">
+      <div class="section-head">📋 วิธีใช้งานกับ Redmi Watch 5 Active</div>
+      <ol class="guide-list">
+        <li>เปิดแอป <strong>Mi Fitness</strong> → อุปกรณ์ → แอป → เปิด <strong>ควบคุมเพลง (Music Control)</strong> (บน Android ต้องอนุญาตสิทธิ์เข้าถึงการแจ้งเตือนด้วย)</li>
+        <li>กดปุ่มสีเขียว <strong>"เริ่มเชื่อมต่อนาฬิกา"</strong> ด้านบน แล้ววางมือถือไว้ข้างเสาเน็ต (ระยะ Bluetooth ~10 เมตร)</li>
+        <li>บนนาฬิกา ปัดไปหน้า <strong>ควบคุมเพลง (Music)</strong> จะเห็นชื่อเพลงเป็นแต้ม เช่น <strong>*A 0-0 B [R]</strong></li>
+        <li><strong>⏮ / ⏭ กด 1 ครั้ง</strong> = เพิ่มแต้มฝั่งนั้น (+1) • <strong>กด 2 ครั้งติดกัน</strong> = ลบแต้มฝั่งนั้น (−1)</li>
+        <li><strong>⏯ กด 1 ครั้ง</strong> = Undo • <strong>กด 2 ครั้งติดกัน</strong> = รีเซ็ตเป็น 0-0 *(หมายเหตุ: Bluetooth นาฬิกาไม่ส่งสัญญาณ "กดค้าง" จึงใช้กดซ้ำติดกันแทน และสามารถกด Undo เพื่อกู้คืนได้ถ้าเผลอรีเซ็ต)*</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // --- State ---
+      const state = {
+        nameA: 'A',
+        nameB: 'B',
+        scoreA: 0,
+        scoreB: 0,
+        setsA: 0,
+        setsB: 0,
+        server: 'A', // 'A' or 'B'
+        ruleTarget: 21, // 21, 15, or 0 (free)
+        gameOver: false,
+        winner: null,
+        history: [],
+        voiceEnabled: true,
+        beepEnabled: true,
+        centerMode: 'undo',
+        doubleTapMs: 1000,
+        resetTapCount: 2,
+        connected: false,
+      };
+
+      // --- DOM Refs ---
+      const $ = (id) => document.getElementById(id);
+      const statusPill = $('statusPill');
+      const statusText = $('statusText');
+      const connectBtn = $('connectBtn');
+      const connectBtnText = $('connectBtnText');
+      const setBadge = $('setBadge');
+      const setNumber = $('setNumber');
+      const ruleSelect = $('ruleSelect');
+      const gameBanner = $('gameBanner');
+      const bannerText = $('bannerText');
+      const nextSetBtn = $('nextSetBtn');
+      const cardA = $('cardA');
+      const cardB = $('cardB');
+      const nameAInput = $('nameA');
+      const nameBInput = $('nameB');
+      const scoreAEl = $('scoreA');
+      const scoreBEl = $('scoreB');
+      const minusABtn = $('minusA');
+      const minusBBtn = $('minusB');
+      const serveAEl = $('serveA');
+      const serveBEl = $('serveB');
+      const undoBtn = $('undoBtn');
+      const swapBtn = $('swapBtn');
+      const voiceBtn = $('voiceBtn');
+      const voiceLabel = $('voiceLabel');
+      const resetBtn = $('resetBtn');
+      const watchClock = $('watchClock');
+      const watchTitle = $('watchTitle');
+      const watchArtist = $('watchArtist');
+      const simPrev = $('simPrev');
+      const simPause = $('simPause');
+      const simNext = $('simNext');
+      const doubleTapWindowSelect = $('doubleTapWindow');
+      const resetTapCountSelect = $('resetTapCount');
+      const resetTapBadge = $('resetTapBadge');
+      const centerModeSelect = $('centerMode');
+      const centerActionLabel = $('centerActionLabel');
+      const beepModeSelect = $('beepMode');
+      const signalLog = $('signalLog');
+
+      // --- Audio / Silent Loop + Beep + WakeLock ---
+      let silentAudio = null;
+      let audioCtx = null;
+      let wakeLock = null;
+      const lastRawTapAt = { prev: 0, next: 0, center: 0 };
+      const tapTimers = { A: null, B: null, center: null };
+      const tapCounts = { A: 0, B: 0, center: 0 };
+
+      function logSignal(msg) {
+        const now = new Date();
+        const t = now.toTimeString().slice(0, 8);
+        signalLog.innerHTML = `<span class="sig-badge">[${t}]</span><span>${msg}</span>`;
+      }
+
+      // Generate a valid 10-second ultra-quiet WAV Blob in memory so the OS treats playback as active media
+      function createSilentWavUrl(durationSec = 10, sampleRate = 8000) {
+        const numSamples = durationSec * sampleRate;
+        const buffer = new ArrayBuffer(44 + numSamples);
+        const view = new DataView(buffer);
+
+        const writeStr = (offset, str) => {
+          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        };
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + numSamples, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true); // PCM chunk size
+        view.setUint16(20, 1, true);  // PCM format
+        view.setUint16(22, 1, true);  // Mono
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate, true); // ByteRate (8-bit mono)
+        view.setUint16(32, 1, true);  // BlockAlign
+        view.setUint16(34, 8, true);  // BitsPerSample
+        writeStr(36, 'data');
+        view.setUint32(40, numSamples, true);
+
+        // 8-bit unsigned PCM silence = 128
+        const bytes = new Uint8Array(buffer, 44);
+        bytes.fill(128);
+
+        const blob = new Blob([buffer], { type: 'audio/wav' });
+        return URL.createObjectURL(blob);
+      }
+
+      function playBeep(freq = 880, duration = 0.08) {
+        if (!state.beepEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      // Dynamic scoreboard cover image for phone notification / lockscreen
+      const artCanvas = document.createElement('canvas');
+      artCanvas.width = 256;
+      artCanvas.height = 256;
+      const artCtx = artCanvas.getContext('2d');
+
+      function renderArtworkDataUrl() {
+        try {
+          artCtx.fillStyle = '#080e12';
+          artCtx.fillRect(0, 0, 256, 256);
+          artCtx.fillStyle = '#a3e635';
+          artCtx.font = 'bold 84px sans-serif';
+          artCtx.textAlign = 'center';
+          artCtx.fillText(String(state.scoreA), 68, 150);
+          artCtx.fillStyle = '#64748b';
+          artCtx.font = 'bold 52px sans-serif';
+          artCtx.fillText('-', 128, 144);
+          artCtx.fillStyle = '#38bdf8';
+          artCtx.font = 'bold 84px sans-serif';
+          artCtx.fillText(String(state.scoreB), 188, 150);
+          artCtx.fillStyle = '#e2e8f0';
+          artCtx.font = 'bold 26px sans-serif';
+          artCtx.fillText(`${state.nameA}  vs  ${state.nameB}`, 128, 56);
+          artCtx.fillStyle = '#94a3b8';
+          artCtx.font = '22px sans-serif';
+          artCtx.fillText(`Set ${state.setsA}-${state.setsB} | ${getServeSideCode()}`, 128, 214);
+          return artCanvas.toDataURL('image/png');
+        } catch (_) {
+          return null;
+        }
+      }
+
+      // --- Rules Helpers ---
+      function getCapScore() {
+        if (state.ruleTarget === 21) return 30;
+        if (state.ruleTarget === 15) return 20;
+        return Infinity;
+      }
+
+      function getServeSideCode() {
+        const srvScore = state.server === 'A' ? state.scoreA : state.scoreB;
+        return srvScore % 2 === 0 ? 'R' : 'L';
+      }
+
+      function getServeSideThai() {
+        return getServeSideCode() === 'R' ? 'ขวา (R)' : 'ซ้าย (L)';
+      }
+
+      function checkSetWinner() {
+        if (state.ruleTarget === 0) return null;
+        const target = state.ruleTarget;
+        const cap = getCapScore();
+        const { scoreA, scoreB } = state;
+
+        if (scoreA >= cap) return 'A';
+        if (scoreB >= cap) return 'B';
+        if (scoreA >= target && scoreA - scoreB >= 2) return 'A';
+        if (scoreB >= target && scoreB - scoreA >= 2) return 'B';
+        return null;
+      }
+
+      function isGamePoint() {
+        if (state.ruleTarget === 0 || state.gameOver) return false;
+        const target = state.ruleTarget;
+        const cap = getCapScore();
+        const { scoreA, scoreB } = state;
+        const aOneAway = (scoreA >= target - 1 && scoreA >= scoreB) || scoreA === cap - 1;
+        const bOneAway = (scoreB >= target - 1 && scoreB >= scoreA) || scoreB === cap - 1;
+        return aOneAway || bOneAway;
+      }
+
+      // --- Watch Display Formatting ---
+      function getWatchStrings() {
+        const side = getServeSideCode();
+        const srvName = state.server === 'A' ? state.nameA : state.nameB;
+        const markA = state.server === 'A' ? '*' : '';
+        const markB = state.server === 'B' ? '*' : '';
+
+        let title = `${markA}${state.nameA} ${state.scoreA}-${state.scoreB} ${state.nameB}${markB} [${side}]`;
+        let artist = `Set ${state.setsA}-${state.setsB} • Serve ${srvName} (${side})`;
+
+        if (state.gameOver) {
+          const winName = state.winner === 'A' ? state.nameA : state.nameB;
+          title = `WIN ${winName}! ${state.scoreA}-${state.scoreB}`;
+          artist = `Set ${state.setsA}-${state.setsB} • กดเริ่มเซตใหม่`;
+        } else if (state.ruleTarget > 0 && state.scoreA === state.scoreB && state.scoreA >= state.ruleTarget - 1) {
+          artist = `DEUCE! Set ${state.setsA}-${state.setsB} (${side})`;
+        } else if (isGamePoint()) {
+          artist = `GAME PT! Set ${state.setsA}-${state.setsB} (${side})`;
+        }
+
+        return { title, artist };
+      }
+
+      // --- Push Metadata to Smartwatch via Media Session API ---
+      function syncMediaSession(forceNudge = true) {
+        const { title, artist } = getWatchStrings();
+        watchTitle.textContent = title;
+        watchArtist.textContent = artist;
+
+        if (!state.connected || !('mediaSession' in navigator)) return;
+
+        try {
+          const artUrl = renderArtworkDataUrl();
+          const metaInit = {
+            title,
+            artist,
+            album: 'Badminton Scoreboard',
+          };
+          if (artUrl) {
+            metaInit.artwork = [{ src: artUrl, sizes: '256x256', type: 'image/png' }];
+          }
+
+          navigator.mediaSession.metadata = new MediaMetadata(metaInit);
+          navigator.mediaSession.playbackState = 'playing';
+
+          // Nudge audio position to force Android / Mi Fitness to push updated track title immediately
+          if (forceNudge && silentAudio) {
+            if (silentAudio.paused) {
+              silentAudio.play().catch(() => {});
+            }
+            silentAudio.currentTime = 0.2;
+            if (typeof navigator.mediaSession.setPositionState === 'function') {
+              navigator.mediaSession.setPositionState({
+                duration: 10,
+                playbackRate: 1,
+                position: 0.2,
+              });
+            }
+          }
+        } catch (err) {
+          logSignal('MediaSession error: ' + err.message);
+        }
+      }
+
+      // --- Thai Voice Announcer ---
+      function speakScore(customText = null) {
+        if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          let text = customText;
+          if (!text) {
+            if (state.gameOver) {
+              const winName = state.winner === 'A' ? state.nameA : state.nameB;
+              text = `จบเซต ทีม ${winName} ชนะ ${state.scoreA} ต่อ ${state.scoreB}`;
+            } else {
+              const serverScore = state.server === 'A' ? state.scoreA : state.scoreB;
+              const recvScore = state.server === 'A' ? state.scoreB : state.scoreA;
+              const sideThai = getServeSideCode() === 'R' ? 'เสิร์ฟขวา' : 'เสิร์ฟซ้าย';
+              text = `${serverScore} ต่อ ${recvScore} ${sideThai}`;
+              if (state.ruleTarget > 0 && state.scoreA === state.scoreB && state.scoreA >= state.ruleTarget - 1) {
+                text += ' ดิวส์';
+              } else if (isGamePoint()) {
+                text += ' เกมพอยต์';
+              }
+            }
+          }
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'th-TH';
+          utter.rate = 1.08;
+          window.speechSynthesis.speak(utter);
+        } catch (_) {}
+      }
+
+      // --- Core Score Actions ---
+      function pushHistory() {
+        state.history.push({
+          scoreA: state.scoreA,
+          scoreB: state.scoreB,
+          setsA: state.setsA,
+          setsB: state.setsB,
+          server: state.server,
+          gameOver: state.gameOver,
+          winner: state.winner,
+        });
+        if (state.history.length > 100) state.history.shift();
+      }
+
+      function bump(el) {
+        el.classList.remove('bump');
+        void el.offsetWidth;
+        el.classList.add('bump');
+        setTimeout(() => el.classList.remove('bump'), 150);
+      }
+
+      function addPoint(team, source = 'หน้าจอมือถือ') {
+        if (state.gameOver) {
+          startNextSet(source);
+          return;
+        }
+        pushHistory();
+
+        if (team === 'A') {
+          state.scoreA += 1;
+          state.server = 'A';
+          bump(scoreAEl);
+          playBeep(920, 0.08);
+        } else {
+          state.scoreB += 1;
+          state.server = 'B';
+          bump(scoreBEl);
+          playBeep(660, 0.08);
+        }
+
+        const win = checkSetWinner();
+        if (win) {
+          state.gameOver = true;
+          state.winner = win;
+          if (win === 'A') state.setsA += 1;
+          else state.setsB += 1;
+          playBeep(1180, 0.22);
+        }
+
+        render();
+        syncMediaSession(true);
+        speakScore();
+        logSignal(`${source} → ทีม ${team === 'A' ? state.nameA : state.nameB} +1 (${state.scoreA}-${state.scoreB})`);
+      }
+
+      function subtractPoint(team, source = 'หน้าจอมือถือ') {
+        const currentScore = team === 'A' ? state.scoreA : state.scoreB;
+        if (currentScore <= 0) {
+          playBeep(260, 0.12);
+          logSignal(`${source} → ทีม ${team === 'A' ? state.nameA : state.nameB} เป็น 0 อยู่แล้ว`);
+          return;
+        }
+        pushHistory();
+
+        if (state.gameOver && state.winner === team) {
+          state.gameOver = false;
+          state.winner = null;
+          if (team === 'A') state.setsA = Math.max(0, state.setsA - 1);
+          else state.setsB = Math.max(0, state.setsB - 1);
+        }
+
+        if (team === 'A') {
+          state.scoreA = Math.max(0, state.scoreA - 1);
+          bump(scoreAEl);
+        } else {
+          state.scoreB = Math.max(0, state.scoreB - 1);
+          bump(scoreBEl);
+        }
+
+        // Distinct double low-beep to confirm subtraction
+        playBeep(460, 0.07);
+        setTimeout(() => playBeep(330, 0.1), 90);
+
+        render();
+        syncMediaSession(true);
+        const tName = team === 'A' ? state.nameA : state.nameB;
+        speakScore(`ลบแต้มทีม ${tName} เหลือ ${state.scoreA} ต่อ ${state.scoreB}`);
+        logSignal(`${source} → ลบแต้มทีม ${tName} −1 (${state.scoreA}-${state.scoreB})`);
+      }
+
+      function undo(source = 'หน้าจอมือถือ') {
+        if (state.history.length === 0) {
+          logSignal(`${source} → ไม่มีแต้มให้ Undo`);
+          return;
+        }
+        const prev = state.history.pop();
+        Object.assign(state, prev);
+        playBeep(420, 0.1);
+        render();
+        syncMediaSession(true);
+        speakScore(`ย้อนกลับ ${state.scoreA} ต่อ ${state.scoreB}`);
+        logSignal(`${source} → Undo กลับเป็น ${state.scoreA}-${state.scoreB}`);
+      }
+
+      function startNextSet(source = 'หน้าจอมือถือ') {
+        pushHistory();
+        state.scoreA = 0;
+        state.scoreB = 0;
+        state.gameOver = false;
+        // Winner of previous set serves first
+        if (state.winner) state.server = state.winner;
+        state.winner = null;
+        render();
+        syncMediaSession(true);
+        speakScore('เริ่มเซตใหม่ ศูนย์ ต่อ ศูนย์');
+        logSignal(`${source} → เริ่มเซตที่ ${state.setsA + state.setsB + 1}`);
+      }
+
+      function swapSides() {
+        pushHistory();
+        [state.nameA, state.nameB] = [state.nameB, state.nameA];
+        [state.scoreA, state.scoreB] = [state.scoreB, state.scoreA];
+        [state.setsA, state.setsB] = [state.setsB, state.setsA];
+        state.server = state.server === 'A' ? 'B' : 'A';
+        if (state.winner) state.winner = state.winner === 'A' ? 'B' : 'A';
+        nameAInput.value = state.nameA;
+        nameBInput.value = state.nameB;
+        render();
+        syncMediaSession(true);
+        logSignal(`สลับฝั่งเรียบร้อย (${state.nameA} ${state.scoreA}-${state.scoreB} ${state.nameB})`);
+      }
+
+      function resetMatch(source = 'หน้าจอมือถือ', skipConfirm = false) {
+        if (!skipConfirm &&
+            (state.scoreA > 0 || state.scoreB > 0 || state.setsA > 0 || state.setsB > 0) &&
+            !confirm('รีเซ็ตคะแนนและจำนวนเซตทั้งหมดเป็น 0-0 ใช่ไหม?')) {
+          return;
+        }
+        // Save to history so accidental watch reset can still be undone!
+        if (state.scoreA > 0 || state.scoreB > 0 || state.setsA > 0 || state.setsB > 0) {
+          pushHistory();
+        }
+        state.scoreA = 0;
+        state.scoreB = 0;
+        state.setsA = 0;
+        state.setsB = 0;
+        state.server = 'A';
+        state.gameOver = false;
+        state.winner = null;
+        // Distinct 3-tone reset chime
+        playBeep(520, 0.07);
+        setTimeout(() => playBeep(660, 0.07), 90);
+        setTimeout(() => playBeep(880, 0.14), 180);
+        render();
+        syncMediaSession(true);
+        speakScore('รีเซ็ตเกมใหม่ ศูนย์ ต่อ ศูนย์');
+        logSignal(`${source} → รีเซ็ตแมตช์เป็น 0-0 (กด Undo เพื่อกู้คืนได้)`);
+      }
+
+      // --- Render UI ---
+      function render() {
+        scoreAEl.textContent = state.scoreA;
+        scoreBEl.textContent = state.scoreB;
+        setBadge.textContent = `${state.setsA} - ${state.setsB}`;
+        setNumber.textContent = `เซตที่ ${state.setsA + state.setsB + (state.gameOver ? 0 : 1)}`;
+
+        cardA.classList.toggle('serving', state.server === 'A');
+        cardB.classList.toggle('serving', state.server === 'B');
+
+        const sideText = `🏸 เสิร์ฟ${getServeSideThai()}`;
+        serveAEl.textContent = sideText;
+        serveBEl.textContent = sideText;
+
+        if (state.gameOver) {
+          const winName = state.winner === 'A' ? state.nameA : state.nameB;
+          bannerText.textContent = `🏆 จบเซต! ทีม ${winName} ชนะ ${state.scoreA}-${state.scoreB}`;
+          gameBanner.classList.add('show');
+        } else {
+          gameBanner.classList.remove('show');
+        }
+
+        const { title, artist } = getWatchStrings();
+        watchTitle.textContent = title;
+        watchArtist.textContent = artist;
+      }
+
+      // --- Watch Multi-Tap Engine ---
+      function guardButtonBounce(key, minMs = 150) {
+        const now = Date.now();
+        if (now - lastRawTapAt[key] < minMs) return false;
+        lastRawTapAt[key] = now;
+        return true;
+      }
+
+      // Single tap on ⏮/⏭ = +1, Double tap within doubleTapMs = -1
+      function handleWatchSideTap(team, sourceLabel) {
+        const key = team === 'A' ? 'prev' : 'next';
+        if (!guardButtonBounce(key, 150)) return;
+
+        tapCounts[team] += 1;
+
+        if (tapCounts[team] >= 2) {
+          clearTimeout(tapTimers[team]);
+          tapTimers[team] = null;
+          tapCounts[team] = 0;
+          subtractPoint(team, `${sourceLabel}×2`);
+          return;
+        }
+
+        // First tap: wait briefly for possible second tap
+        logSignal(`${sourceLabel} แตะครั้งที่ 1 (กดซ้ำใน ${(state.doubleTapMs / 1000).toFixed(1)}s เพื่อลบแต้ม)...`);
+        clearTimeout(tapTimers[team]);
+        tapTimers[team] = setTimeout(() => {
+          tapTimers[team] = null;
+          tapCounts[team] = 0;
+          addPoint(team, sourceLabel);
+        }, state.doubleTapMs);
+      }
+
+      // Center button (⏯): 1 tap = Undo/Speak/None, 2 (or 3) rapid taps = Reset 0-0
+      function handleWatchCenterTap(sourceLabel) {
+        if (!guardButtonBounce('center', 150)) return;
+
+        tapCounts.center += 1;
+        const needed = state.resetTapCount;
+
+        if (tapCounts.center >= needed) {
+          clearTimeout(tapTimers.center);
+          tapTimers.center = null;
+          tapCounts.center = 0;
+          resetMatch(`${sourceLabel}×${needed}`, true);
+          return;
+        }
+
+        logSignal(`${sourceLabel} แตะ ${tapCounts.center}/${needed} ครั้ง (กดซ้ำเพื่อรีเซ็ต 0-0)...`);
+        clearTimeout(tapTimers.center);
+        tapTimers.center = setTimeout(() => {
+          const count = tapCounts.center;
+          tapTimers.center = null;
+          tapCounts.center = 0;
+          if (count === 1) {
+            if (state.centerMode === 'undo') {
+              undo(sourceLabel);
+            } else if (state.centerMode === 'speak') {
+              speakScore();
+              logSignal(`${sourceLabel} → ขานแต้มด้วยเสียง`);
+            } else {
+              logSignal(`${sourceLabel} → ปุ่ม ⏯ กด 1 ครั้งถูกปิดไว้`);
+            }
+          }
+        }, Math.max(state.doubleTapMs, 1100));
+      }
+
+      // --- Connect Media Session (Silent Audio + Handlers + Wake Lock) ---
+      async function toggleConnect() {
+        if (state.connected) {
+          // Disconnect
+          state.connected = false;
+          if (silentAudio) {
+            silentAudio.pause();
+          }
+          if (wakeLock) {
+            wakeLock.release().catch(() => {});
+            wakeLock = null;
+          }
+          statusPill.classList.remove('active');
+          statusText.textContent = 'ยังไม่เชื่อมต่อ';
+          connectBtn.classList.remove('connected');
+          connectBtnText.textContent = 'เริ่มเชื่อมต่อนาฬิกา (เปิดโหมดควบคุมเพลง)';
+          logSignal('หยุดการเชื่อมต่อโหมดควบคุมเพลงแล้ว');
+          return;
+        }
+
+        try {
+          if (!silentAudio) {
+            silentAudio = new Audio(createSilentWavUrl(10));
+            silentAudio.loop = true;
+            silentAudio.volume = 0.01;
+            silentAudio.setAttribute('playsinline', '');
+          }
+
+          await silentAudio.play();
+          state.connected = true;
+
+          // Register Media Session handlers for Redmi Watch 5 Active Music Control
+          if ('mediaSession' in navigator) {
+            navigator.mediaSession.setActionHandler('previoustrack', () => {
+              handleWatchSideTap('A', '⌚ นาฬิกา (⏮)');
+            });
+
+            navigator.mediaSession.setActionHandler('nexttrack', () => {
+              handleWatchSideTap('B', '⌚ นาฬิกา (⏭)');
+            });
+
+            navigator.mediaSession.setActionHandler('pause', () => {
+              handleWatchCenterTap('⌚ นาฬิกา (⏯)');
+              // Keep silent audio playing so watch stays synced for next tap!
+              setTimeout(() => {
+                if (state.connected && silentAudio) {
+                  silentAudio.play().catch(() => {});
+                  navigator.mediaSession.playbackState = 'playing';
+                }
+              }, 80);
+            });
+
+            navigator.mediaSession.setActionHandler('play', () => {
+              if (silentAudio && silentAudio.paused) {
+                silentAudio.play().catch(() => {});
+              }
+              handleWatchCenterTap('⌚ นาฬิกา (⏯)');
+              navigator.mediaSession.playbackState = 'playing';
+            });
+          } else {
+            logSignal('เบราว์เซอร์นี้ไม่รองรับ Media Session API (แนะนำใช้ Chrome/Safari)');
+          }
+
+          // Try Wake Lock to keep screen awake if supported (HTTPS/localhost)
+          if ('wakeLock' in navigator) {
+            navigator.wakeLock.request('screen').then((wl) => {
+              wakeLock = wl;
+            }).catch(() => {});
+          }
+
+          statusPill.classList.add('active');
+          statusText.textContent = 'เชื่อมต่อนาฬิกาแล้ว';
+          connectBtn.classList.add('connected');
+          connectBtnText.textContent = '🟢 กำลังส่งแต้มไปหน้าจอเพลงนาฬิกา (แตะเพื่อหยุด)';
+
+          syncMediaSession(true);
+          playBeep(1046, 0.1);
+          logSignal('เชื่อมต่อแล้ว! เปิดหน้า "ควบคุมเพลง" บน Redmi Watch 5 Active ได้เลย');
+        } catch (err) {
+          logSignal('เริ่มเสียงไม่สำเร็จ: ' + err.message);
+        }
+      }
+
+      // --- Event Listeners ---
+      connectBtn.addEventListener('click', toggleConnect);
+
+      cardA.addEventListener('click', (e) => {
+        if (e.target === nameAInput || e.target === minusABtn) return;
+        addPoint('A', '📱 แตะฝั่งซ้าย');
+      });
+
+      cardB.addEventListener('click', (e) => {
+        if (e.target === nameBInput || e.target === minusBBtn) return;
+        addPoint('B', '📱 แตะฝั่งขวา');
+      });
+
+      minusABtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        subtractPoint('A', '📱 ปุ่มลบฝั่งซ้าย');
+      });
+
+      minusBBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        subtractPoint('B', '📱 ปุ่มลบฝั่งขวา');
+      });
+
+      nameAInput.addEventListener('input', () => {
+        state.nameA = nameAInput.value.trim() || 'A';
+        render();
+        syncMediaSession(false);
+      });
+
+      nameBInput.addEventListener('input', () => {
+        state.nameB = nameBInput.value.trim() || 'B';
+        render();
+        syncMediaSession(false);
+      });
+
+      ruleSelect.addEventListener('change', () => {
+        state.ruleTarget = Number(ruleSelect.value);
+        render();
+        syncMediaSession(false);
+        logSignal(state.ruleTarget ? `เปลี่ยนกติกาเป็น ${state.ruleTarget} แต้ม` : 'เปลี่ยนเป็นโหมดนับอิสระ');
+      });
+
+      doubleTapWindowSelect.addEventListener('change', () => {
+        state.doubleTapMs = Number(doubleTapWindowSelect.value);
+        logSignal(`ปรับจังหวะกดซ้ำเป็น ${(state.doubleTapMs / 1000).toFixed(1)} วินาที`);
+      });
+
+      resetTapCountSelect.addEventListener('change', () => {
+        state.resetTapCount = Number(resetTapCountSelect.value);
+        resetTapBadge.textContent = `⏯ ${state.resetTapCount} ครั้งติดกัน`;
+        logSignal(`ตั้งค่า Reset เป็นกด ⏯ ${state.resetTapCount} ครั้งติดกัน`);
+      });
+
+      centerModeSelect.addEventListener('change', () => {
+        state.centerMode = centerModeSelect.value;
+        const map = {
+          undo: 'Undo แต้มล่าสุด',
+          speak: 'ขานแต้มด้วยเสียง',
+          none: 'ปิดใช้งานปุ่มกลาง',
+        };
+        centerActionLabel.textContent = map[state.centerMode];
+      });
+
+      beepModeSelect.addEventListener('change', () => {
+        state.beepEnabled = beepModeSelect.value === 'on';
+      });
+
+      undoBtn.addEventListener('click', () => undo('📱 ปุ่ม Undo'));
+      swapBtn.addEventListener('click', swapSides);
+      nextSetBtn.addEventListener('click', () => startNextSet('📱 เริ่มเซตใหม่'));
+      resetBtn.addEventListener('click', () => resetMatch('📱 ปุ่มรีเซ็ต', false));
+
+      voiceBtn.addEventListener('click', () => {
+        state.voiceEnabled = !state.voiceEnabled;
+        voiceBtn.classList.toggle('on', state.voiceEnabled);
+        voiceLabel.textContent = state.voiceEnabled ? 'เสียง: เปิด' : 'เสียง: ปิด';
+        if (state.voiceEnabled) speakScore('เปิดเสียงขานแต้มแล้ว');
+      });
+
+      // Watch preview simulator buttons (uses the exact same multi-tap logic as the watch)
+      simPrev.addEventListener('click', () => handleWatchSideTap('A', '🧪 จำลอง ⏮'));
+      simNext.addEventListener('click', () => handleWatchSideTap('B', '🧪 จำลอง ⏭'));
+      simPause.addEventListener('click', () => handleWatchCenterTap('🧪 จำลอง ⏯'));
+
+      // Update watch clock display
+      function tickClock() {
+        const d = new Date();
+        watchClock.textContent = d.toTimeString().slice(0, 5);
+      }
+      tickClock();
+      setInterval(tickClock, 15000);
+
+      // Re-acquire audio & wake lock when returning to tab
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.connected) {
+          if (silentAudio && silentAudio.paused) silentAudio.play().catch(() => {});
+          if ('wakeLock' in navigator && !wakeLock) {
+            navigator.wakeLock.request('screen').then((wl) => { wakeLock = wl; }).catch(() => {});
+          }
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
